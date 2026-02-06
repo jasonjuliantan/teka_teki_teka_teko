@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Master Teka-Teki Indonesia</title>
+    <style>
+        /* --- 1. RESET & VARIABLES --- */
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #ec4899;
+            --bg-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --glass-bg: rgba(255, 255, 255, 0.95);
+            --text-dark: #1f2937;
+            --text-light: #6b7280;
+            --success: #10b981;
+            --error: #ef4444;
+            --radius: 16px;
+            --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: var(--text-dark);
+        }
+
+        /* --- 2. CONTAINER UTAMA --- */
+        .game-container {
+            background: var(--glass-bg);
+            width: 100%;
+            max-width: 600px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            position: relative;
+            min-height: 500px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- 3. LAYAR (SCREENS) --- */
+        .screen {
+            padding: 40px;
+            flex: 1;
+            display: none; /* Disembunyikan secara default */
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- 4. START SCREEN --- */
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: -webkit-linear-gradient(45deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            color: var(--text-light);
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+        }
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            box-shadow: 0 4px 6px -1px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 8px -1px rgba(99, 102, 241, 0.5);
+        }
+
+        /* --- 5. GAME SCREEN --- */
+        .header-bar {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            font-weight: 600;
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            width: 100%;
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        .question-text {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 30px;
+            color: var(--text-dark);
+            line-height: 1.5;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            width: 100%;
+        }
+
+        .option-btn {
+            background: white;
+            border: 2px solid #e5e7eb;
+            padding: 15px;
+            border-radius: 12px;
+            text-align: left;
+            font-size: 1rem;
+            color: var(--text-dark);
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--primary);
+            background: #f9fafb;
+        }
+
+        /* Feedback Styles */
+        .option-btn.correct {
+            background: #d1fae5;
+            border-color: var(--success);
+            color: #065f46;
+        }
+
+        .option-btn.wrong {
+            background: #fee2e2;
+            border-color: var(--error);
+            color: #991b1b;
+            animation: shake 0.4s;
+        }
+
+        .option-btn:disabled {
+            cursor: default;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .next-btn-container {
+            margin-top: 25px;
+            height: 50px; /* Space holder */
+        }
+
+        /* --- 6. RESULT SCREEN --- */
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            border: 8px solid #e5e7eb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .score-circle::before {
+            content: '';
+            position: absolute;
+            top: -8px; left: -8px; right: -8px; bottom: -8px;
+            border-radius: 50%;
+            border: 8px solid var(--primary);
+            border-top-color: transparent;
+            border-left-color: transparent;
+            transform: rotate(-45deg);
+        }
+
+        .result-message {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            font-weight: 600;
+        }
+
+        /* --- 7. RESPONSIVE --- */
+        @media (min-width: 600px) {
+            .options-grid {
+                grid-template-columns: 1fr 1fr; /* 2 kolom di layar besar */
+            }
+            .question-text {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        <!-- SCREEN 1: START -->
+        <div id="start-screen" class="screen active">
+            <h1>Teka-Teki Master</h1>
+            <p class="subtitle">Uji logika dan wawasanmu dalam tantangan seru ini!</p>
+            <div style="margin-bottom: 20px;">🧠 🤔 💡</div>
+            <button class="btn" onclick="startGame()">Mulai Main</button>
+        </div>
+
+        <!-- SCREEN 2: QUIZ -->
+        <div id="quiz-screen" class="screen">
+            <div class="header-bar">
+                <span id="question-counter">Soal 1/5</span>
+                <span id="score-display">Skor: 0</span>
+            </div>
+            
+            <div class="progress-container">
+                <div id="progress-bar" class="progress-bar"></div>
+            </div>
+
+            <div id="question-text" class="question-text">
+                <!-- Pertanyaan akan muncul di sini -->
+            </div>
+
+            <div id="options-container" class="options-grid">
+                <!-- Pilihan jawaban akan muncul di sini -->
+            </div>
+
+            <div class="next-btn-container">
+                <button id="next-btn" class="btn" style="display: none;" onclick="nextQuestion()">Lanjut &rarr;</button>
+            </div>
+        </div>
+
+        <!-- SCREEN 3: RESULT -->
+        <div id="result-screen" class="screen">
+            <h2>Permainan Selesai!</h2>
+            <div class="score-circle">
+                <span id="final-score">0</span>
+            </div>
+            <p id="result-message" class="result-message">Kamu hebat!</p>
+            <button class="btn" onclick="restartGame()">Main Lagi</button>
+        </div>
+    </div>
+
+    <script>
+        // --- DATA SOAL ---
+        const questions = [
+            {
+                question: "Aku punya leher tapi tidak punya kepala. Aku punya lengan tapi tidak punya tangan. Apakah aku?",
+                options: ["Botol", "Baju Kemeja", "Gitar", "Kursi"],
+                answer: 1 // Index jawaban benar (Baju Kemeja)
+            },
+            {
+                question: "Semakin banyak yang kamu ambil, semakin banyak yang kamu tinggalkan di belakang. Apa itu?",
+                options: ["Uang", "Waktu", "Jejak Kaki", "Sampah"],
+                answer: 2 // Jejak Kaki
+            },
+            {
+                question: "Benda apa yang jika dipecahkan baru bisa digunakan?",
+                options: ["Gelas", "Telur", "Celengan", "Kaca Jendela"],
+                answer: 1 // Telur
+            },
+            {
+                question: "Bulan apa yang orang-orang paling sedikit tidur?",
+                options: ["Desember", "Februari", "Oktober", "Januari"],
+                answer: 1 // Februari (Karena harinya paling sedikit)
+            },
+            {
+                question: "Ia selalu datang, tapi tidak pernah tiba. Apakah itu?",
+                options: ["Hari Esok", "Angin", "Mimpi", "Kematian"],
+                answer: 0 // Hari Esok
+            }
+        ];
+
+        // --- STATE VARIABLE ---
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let isAnswered = false;
+
+        // --- DOM ELEMENTS ---
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+        
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const nextBtn = document.getElementById('next-btn');
+        const progressBar = document.getElementById('progress-bar');
+        const questionCounter = document.getElementById('question-counter');
+        const scoreDisplay = document.getElementById('score-display');
+        const finalScore = document.getElementById('final-score');
+        const resultMessage = document.getElementById('result-message');
+
+        // --- FUNGSI LOGIKA ---
+
+        function startGame() {
+            score = 0;
+            currentQuestionIndex = 0;
+            showScreen(quizScreen);
+            loadQuestion();
+        }
+
+        function showScreen(screen) {
+            // Sembunyikan semua layar
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            // Tampilkan layar yang diminta
+            screen.classList.add('active');
+        }
+
+        function loadQuestion() {
+            isAnswered = false;
+            nextBtn.style.display = 'none'; // Sembunyikan tombol next
+
+            const currentQ = questions[currentQuestionIndex];
+            
+            // Update Text
+            questionText.textContent = currentQ.question;
+            questionCounter.textContent = `Soal ${currentQuestionIndex + 1}/${questions.length}`;
+            scoreDisplay.textContent = `Skor: ${score}`;
+
+            // Update Progress Bar
+            const progressPercent = ((currentQuestionIndex) / questions.length) * 100;
+            progressBar.style.width = `${progressPercent}%`;
+
+            // Render Options
+            optionsContainer.innerHTML = '';
+            currentQ.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.textContent = option;
+                button.classList.add('option-btn');
+                button.onclick = () => selectAnswer(index, button);
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        function selectAnswer(selectedIndex, selectedButton) {
+            if (isAnswered) return; // Mencegah klik ganda
+            isAnswered = true;
+
+            const currentQ = questions[currentQuestionIndex];
+            const buttons = optionsContainer.querySelectorAll('.option-btn');
+
+            // Cek Jawaban
+            if (selectedIndex === currentQ.answer) {
+                // Jawaban Benar
+                selectedButton.classList.add('correct');
+                score += 20; // Poin per soal
+                scoreDisplay.textContent = `Skor: ${score}`;
+            } else {
+                // Jawaban Salah
+                selectedButton.classList.add('wrong');
+                // Highlight jawaban yang benar agar user belajar
+                buttons[currentQ.answer].classList.add('correct');
+            }
+
+            // Disable semua tombol
+            buttons.forEach(btn => btn.disabled = true);
+
+            // Update progress bar ke "selesai" untuk soal ini
+            const progressPercent = ((currentQuestionIndex + 1) / questions.length) * 100;
+            progressBar.style.width = `${progressPercent}%`;
+
+            // Tampilkan tombol lanjut
+            nextBtn.style.display = 'inline-block';
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < questions.length) {
+                loadQuestion();
+            } else {
+                finishGame();
+            }
+        }
+
+        function finishGame() {
+            showScreen(resultScreen);
+            finalScore.textContent = score;
+
+            // Pesan berdasarkan skor
+            if (score === 100) {
+                resultMessage.textContent = "Sempurna! Kamu Jenius! 🎓";
+            } else if (score >= 60) {
+                resultMessage.textContent = "Bagus sekali! Hampir sempurna. 👍";
+            } else {
+                resultMessage.textContent = "Jangan menyerah, coba lagi ya! 💪";
+            }
+        }
+
+        function restartGame() {
+            startGame();
+        }
+    </script>
+</body>
+</html>
